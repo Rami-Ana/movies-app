@@ -14,25 +14,17 @@ import { ModelMovie } from '../../models/movie-model';
 export class FavoritesPage {
   private userMoviesService = inject(UserMoviesService);
 
-  // Estado de carga y error que viene del servicio
   isLoaded = this.userMoviesService.loaded;
   error = this.userMoviesService.error;
 
-  // Orden seleccionado ('rating' | 'addedAt' | 'title')
   selectedOrder = signal<'rating' | 'addedAt' | 'title'>('rating');
-
-  // ID de la película que tiene abierta la confirmación "¿Seguro?"
   confirmingRemoveId = signal<number | null>(null);
-
-  // Mensaje de aviso cuando se completa una acción
   responseUserMessage = signal<string | null>(null);
 
-  // Solo películas marcadas como favoritas
   favoriteMovies = computed(() => {
     return this.userMoviesService.entries().filter((movie) => movie.isFavorite === true);
   });
 
-  // Películas ordenadas según el selector
   orderedFavorites = computed(() => {
     const movies = [...this.favoriteMovies()];
     const order = this.selectedOrder();
@@ -53,7 +45,6 @@ export class FavoritesPage {
     return [...ratedMovies, ...unratedMovies];
   });
 
-  // Convierte una película guardada a la forma que espera el servicio para guardar cambios
   private toModelMovie(movie: UserMovieEntry): ModelMovie {
     return {
       id: movie.movieId,
@@ -72,7 +63,6 @@ export class FavoritesPage {
     this.selectedOrder.set(select.value as 'rating' | 'addedAt' | 'title');
   }
 
-  // Cambia la puntuación (1 a 10) al pulsar uno de los botones y muestra el aviso
   async setRating(movie: UserMovieEntry, rating: number, event: Event): Promise<void> {
     event.stopPropagation();
 
@@ -82,19 +72,16 @@ export class FavoritesPage {
     this.responseUserMessage.set(`Puntuación actualizada a ${rating}/10 para "${movie.title}".`);
   }
 
-  // Abre el "¿Seguro?" en la tarjeta
   openRemoveConfirm(movieId: number, event: Event): void {
     event.stopPropagation();
     this.confirmingRemoveId.set(movieId);
   }
 
-  // Cancela el "¿Seguro?"
   cancelRemoveConfirm(event: Event): void {
     event.stopPropagation();
     this.confirmingRemoveId.set(null);
   }
 
-  // Quita de favoritas usando el servicio (conserva la nota si tiene, o borra el documento si no tiene)
   async confirmRemoveFavorite(movie: UserMovieEntry, event: Event): Promise<void> {
     event.stopPropagation();
 
