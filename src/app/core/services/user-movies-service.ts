@@ -89,7 +89,7 @@ async remove(movieId: number): Promise<void> {
     const userMovieRef = this.getMovieDoc(movieId);
 
     await runTransaction(this.db, async (transaction) => {
-
+        // 1. LECTURAS
         const snapshot = await transaction.get(userMovieRef);
         if (!snapshot.exists()) {
             return;
@@ -104,7 +104,7 @@ async remove(movieId: number): Promise<void> {
             null,
         );
 
-
+        // 2. ESCRITURA
         transaction.delete(userMovieRef);
     });
 }
@@ -142,7 +142,7 @@ async remove(movieId: number): Promise<void> {
         const newRating = entry.rating;
 
         await runTransaction(this.db, async (transaction) => {
-
+            // 1. LECTURAS (todas antes de escribir)
             const userSnapshot = await transaction.get(userMovieRef);
             const oldRating = userSnapshot.exists()
                 ? ((userSnapshot.data() as UserMovieEntry).rating ?? null)
@@ -155,6 +155,7 @@ async remove(movieId: number): Promise<void> {
                 newRating,
             );
 
+            // 2. ESCRITURA del usuario
             if (shouldDelete(entry)) {
                 transaction.delete(userMovieRef);
             } else {
